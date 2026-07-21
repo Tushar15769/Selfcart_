@@ -1,0 +1,19 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-plugins
+.idea/
+android/.gradle
+**/Generated.xcconfig
+ios/Pods/
+ios/Flutter/Flutter.framework
+# macOS
+.DS_Store
+# Node
+node_modules/
+# Misc
+*.log
