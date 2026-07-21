@@ -1,695 +1,316 @@
-This is exactly the kind of document a CTO would create before a team starts implementation. One architectural recommendation, however, differs slightly from your current document: your concept correctly keeps **payments on UPI** and uses **Stellar only for tamper-proof receipt verification**. I would preserve that separation because it reduces complexity, regulatory burden, and user friction while keeping blockchain focused on the problem it solves best. 
+I agree with changing the architecture before writing any UI.
+
+Looking at your reference, I don't see it as "a profile screen." I see it as a **design system**.
+
+The important characteristics are:
+
+* Matte black background (#0A0A0A)
+* Lime/neon accent (#C8FF3D)
+* Large 20–28 px rounded corners
+* Floating cards instead of flat sections
+* Strong spacing with very little visual clutter
+* Soft glow rather than heavy shadows
+* Rounded pill buttons
+* Large typography with one focal point per screen
+* Bottom navigation with an active neon indicator
+* Micro animations on almost everything
+
+This should influence **the entire architecture**, not just one page.
 
 ---
 
-# SelfCart Technical Architecture Document (TAD)
+# Updated Frontend Architecture
 
-**Project:** SelfCart
+Instead of a normal Flutter project, I'd organize it around a **Design System First** approach.
 
-**Version:** MVP v1.0
-
-**Architecture Style:** Mobile + Backend + Blockchain
-
----
-
-# 1. High-Level Architecture
-
-```text
-                   CUSTOMER
-
-               Flutter Mobile App
-                       │
-         ┌─────────────┼─────────────┐
-         │             │             │
-         ▼             ▼             ▼
-
-   Authentication   Product API   Payment API
-
-                Node.js Backend
-
-         ┌─────────────┼─────────────┐
-         ▼             ▼             ▼
-
-     MongoDB       Stellar SDK   QR Generator
-
-                       │
-                       ▼
-
-             Stellar Soroban Network
-
-                       │
-                       ▼
-
-               Exit Verification App
 ```
-
----
-
-# 2. Technology Stack
-
-## Mobile Application
-
-### Flutter
-
-Why?
-
-* Single codebase
-* Android
-* iOS
-* Web support
-* Excellent UI
-* Strong barcode packages
-* Fast development
-
----
-
-## Programming Language
-
-Dart
-
-Reason
-
-Native Flutter language.
-
----
-
-## State Management
-
-Riverpod
-
-Reason
-
-* Modern
-* Scalable
-* Testable
-* Better than Provider for medium-to-large apps
-
----
-
-## Navigation
-
-GoRouter
-
-Reason
-
-* Deep linking
-* Clean routes
-* Authentication guards
-* Web compatible
-
----
-
-## Networking
-
-Dio
-
-Reason
-
-* Interceptors
-* Retry support
-* Better error handling
-* Logging
-
----
-
-## Backend
-
-Node.js
-
-Reason
-
-* Fast development
-* Huge ecosystem
-* Great Stellar SDK support
-* Easy deployment
-
----
-
-## Framework
-
-Express.js
-
-Reason
-
-* Lightweight
-* Stable
-* Easy API development
-
----
-
-## Database
-
-MongoDB Atlas
-
-Reason
-
-* Flexible schema
-* Fast iteration
-* Good fit for evolving MVPs
-* Excellent cloud service
-
----
-
-## Authentication
-
-JWT
-
-Reason
-
-* Stateless
-* Easy mobile authentication
-* Standard practice
-
----
-
-## Blockchain
-
-Stellar Soroban
-
-Reason
-
-* Low cost
-* Fast
-* Smart contracts
-* Receipt verification
-* Easy hash storage
-
----
-
-## QR Code
-
-qr_flutter
-
-Reason
-
-Fast QR generation.
-
----
-
-## Barcode Scanner
-
-mobile_scanner
-
-Reason
-
-Very reliable.
-
----
-
-## Payment
-
-UPI Intent
-
-Reason
-
-No wallet needed.
-
-Works with
-
-* Google Pay
-* PhonePe
-* BHIM
-* Paytm
-
----
-
-## Cloud Storage
-
-Cloudinary
-
-Reason
-
-Store images
-
----
-
-## Logging
-
-Winston
-
----
-
-## Validation
-
-Zod
-
----
-
-## API Testing
-
-Postman
-
----
-
-## Version Control
-
-Git
-
-GitHub
-
----
-
-# 3. Complete Project Structure
-
-```text
-selfcart/
-
-│
-├── frontend/
-│
-├── backend/
-│
-├── contracts/
-│
-├── admin/
-│
-├── docs/
-│
-├── design/
-│
-├── scripts/
-│
-└── .github/
-```
-
----
-
-# Flutter Structure
-
-```text
-frontend/
-
 lib/
-
-    core/
-
-        config/
-
-        constants/
-
-        services/
-
-        network/
-
-        routes/
-
-        theme/
-
-        utils/
-
-        widgets/
-
-    features/
-
-        auth/
-
-        scanner/
-
-        cart/
-
-        payment/
-
-        receipt/
-
-        history/
-
-        profile/
-
-        exit/
-
-        store/
-
-    models/
-
-    providers/
-
-    repository/
-
-    screens/
-
-    main.dart
+│
+├── app/
+│   ├── app.dart
+│   ├── router.dart
+│   └── bootstrap.dart
+│
+├── core/
+│
+│   ├── theme/
+│   │
+│   ├── colors/
+│   │     app_colors.dart
+│   │
+│   ├── typography/
+│   │     app_text_styles.dart
+│   │
+│   ├── spacing/
+│   │     spacing.dart
+│   │
+│   ├── radius/
+│   │     radius.dart
+│   │
+│   ├── animations/
+│   │     app_animations.dart
+│   │
+│   ├── icons/
+│   │
+│   ├── assets/
+│   │
+│   ├── constants/
+│   │
+│   ├── utils/
+│   │
+│   ├── services/
+│   │
+│   ├── network/
+│   │
+│   └── widgets/
+│
+├── features/
+│
+│   ├── splash/
+│
+│   ├── onboarding/
+│
+│   ├── auth/
+│
+│   ├── home/
+│
+│   ├── scanner/
+│
+│   ├── cart/
+│
+│   ├── payment/
+│
+│   ├── receipt/
+│
+│   ├── profile/
+│
+│   ├── settings/
+│
+│   └── history/
+│
+└── shared/
 ```
 
 ---
 
-# Backend Structure
+# Design System
 
-```text
-backend/
+This project should be built almost like Material 3 or Apple's Human Interface Guidelines.
 
-src/
+Instead of creating screens first...
 
-    config/
+Create components first.
 
-    middleware/
+Example:
 
-    controllers/
-
-    services/
-
-    repositories/
-
-    routes/
-
-    models/
-
-    blockchain/
-
-    payment/
-
-    receipt/
-
-    qr/
-
-    auth/
-
-    validators/
-
-    utils/
-
-    database/
-
-    types/
-
-    app.ts
-
-    server.ts
 ```
-
----
-
-# Smart Contract
-
-```text
-contracts/
-
-receipt_contract/
-
-    src/
-
-        lib.rs
-
-        storage.rs
-
-        types.rs
-
-        errors.rs
-
-        events.rs
-
-        test.rs
-```
-
----
-
-# Admin Panel
-
-```text
-admin/
-
-pages/
-
-components/
-
-services/
-
-hooks/
-
-styles/
-```
-
----
-
-# Database Design
-
----
-
-# Users Collection
-
-```text
-User
-
-_id
-
-name
-
-email
-
-phone
-
-passwordHash
-
-profileImage
-
-trustScore
-
-role
-
-createdAt
-
-updatedAt
-```
-
----
-
-Relationship
-
-One user
+Buttons
 
 ↓
 
-Many receipts
+Cards
 
 ↓
 
-Many transactions
-
----
-
-# Stores Collection
-
-```text
-Store
-
-_id
-
-name
-
-address
-
-city
-
-owner
-
-logo
-
-status
-
-createdAt
-```
-
----
-
-Relationship
-
-One Store
+Navigation
 
 ↓
 
-Many Products
-
----
-
-# Products Collection
-
-```text
-Product
-
-_id
-
-barcode
-
-name
-
-description
-
-price
-
-image
-
-category
-
-stock
-
-storeId
-
-createdAt
-```
-
----
-
-Relationship
-
-Many Products
+Inputs
 
 ↓
 
-One Store
+Badges
+
+↓
+
+Avatars
+
+↓
+
+Bottom Sheet
+
+↓
+
+Dialogs
+
+↓
+
+Loading
+
+↓
+
+Animations
+
+↓
+
+Screens
+```
+
+That is how companies like Stripe, Airbnb, and Linear build products.
 
 ---
 
-# Cart Collection
+# New Component Architecture
 
-```text
-Cart
+```
+core/widgets/
 
-_id
+buttons/
 
-userId
+cards/
 
-storeId
+navigation/
 
-items
+avatars/
 
-subtotal
+dialogs/
 
-total
+bottom_sheets/
 
-status
+inputs/
 
-createdAt
+chips/
+
+badges/
+
+loaders/
+
+animations/
+
+glass/
+
+icons/
+
+layouts/
 ```
 
 ---
 
-# Cart Item
+# Cards
 
-```text
-itemId
+The reference image is card-driven.
 
-productId
+So every card should inherit from one base widget.
 
-quantity
+```
+AppCard
 
-price
+↓
+
+ProfileCard
+
+↓
+
+OfferCard
+
+↓
+
+StoreCard
+
+↓
+
+ProductCard
+
+↓
+
+ReceiptCard
+
+↓
+
+ScannerCard
+```
+
+Every card should have the same:
+
+* radius
+* elevation
+* animation
+* padding
+* glow
+
+---
+
+# Theme
+
+Instead of one AppTheme...
+
+I'd separate it.
+
+```
+theme/
+
+app_theme.dart
+
+app_colors.dart
+
+app_gradients.dart
+
+app_shadows.dart
+
+app_radius.dart
+
+app_spacing.dart
+
+app_typography.dart
+
+app_icons.dart
 ```
 
 ---
 
-# Transaction Collection
+# Animation System
 
-```text
-Transaction
+Your reference is animation-heavy.
 
-_id
+So animations become part of the architecture.
 
-userId
-
-storeId
-
-paymentId
-
-receiptId
-
-amount
-
-paymentMethod
-
-status
-
-createdAt
 ```
+FadeIn
+
+SlideUp
+
+SlideLeft
+
+ScaleIn
+
+GlowPulse
+
+CardAppear
+
+ButtonPress
+
+PageTransition
+
+HeroAnimation
+```
+
+Every widget should reuse these.
 
 ---
 
-# Receipt Collection
+# Navigation
 
-```text
-Receipt
+Instead of normal routing...
 
-_id
-
-transactionId
-
-userId
-
-storeId
-
-receiptHash
-
-blockchainHash
-
-stellarTransactionId
-
-qrCode
-
-verified
-
-createdAt
 ```
+Splash
 
----
+↓
 
-# Exit Verification
+Onboarding
 
-```text
-Verification
+↓
 
-_id
+Login
 
-receiptId
+↓
 
-verifiedBy
+Home
 
-verificationStatus
+↓
 
-verifiedAt
-
-location
-```
-
----
-
-# Trust Score
-
-```text
-TrustScore
-
-_id
-
-userId
-
-score
-
-successfulPurchases
-
-mismatches
-
-lastUpdated
-```
-
----
-
-# Loyalty
-
-```text
-Loyalty
-
-_id
-
-userId
-
-points
-
-history
-```
-
----
-
-# Relationships
-
-```text
-User
+Scanner
 
 ↓
 
@@ -697,7 +318,7 @@ Cart
 
 ↓
 
-Transaction
+Payment
 
 ↓
 
@@ -705,308 +326,242 @@ Receipt
 
 ↓
 
-Verification
+History
+
+↓
+
+Profile
 ```
 
 ---
+
+# Home Architecture
+
+Instead of putting widgets randomly...
+
+```
+Home
+
+↓
+
+Header
+
+↓
+
+Search
+
+↓
 
 Store
 
 ↓
 
-Products
+Quick Actions
 
 ↓
 
-Transactions
+Scanner Card
+
+↓
+
+Recommendations
+
+↓
+
+Categories
+
+↓
+
+Recent
+
+↓
+
+Offers
+
+↓
+
+Bottom Navigation
+```
+
+Each becomes its own widget.
 
 ---
 
-# Database ER Diagram
+# Color System
 
-```text
-User
+Inspired by your reference:
 
-│
+```
+Background
 
-├── Cart
+#090909
 
-│
+Surface
 
-├── Transactions
+#131313
 
-│
+Card
 
-└── Receipts
+#1A1A1A
 
-Store
+Primary
 
-│
+#C8FF3D
 
-├── Products
+Primary Glow
 
-│
+#DBFF70
 
-└── Transactions
+Success
 
-Transaction
+#43D26D
 
-│
+Text Primary
 
-└── Receipt
+#FFFFFF
 
-Receipt
+Text Secondary
 
-│
+#9C9C9C
 
-└── Verification
+Border
+
+#2A2A2A
 ```
 
 ---
 
-# API Layers
+# Spacing System
 
-```text
-Presentation Layer
+Never hardcode padding.
 
-↓
+```
+4
 
-Controllers
+8
 
-↓
+12
 
-Services
+16
 
-↓
+20
 
-Repositories
+24
 
-↓
+32
 
-MongoDB
+40
+
+48
 ```
 
 ---
 
-# Blockchain Layer
+# Border Radius
 
-```text
-Payment Success
-
-↓
-
-Generate Receipt
-
-↓
-
-Create SHA256 Hash
-
-↓
-
-Call Soroban Contract
-
-↓
-
-Store Hash
-
-↓
-
-Receive Transaction ID
-
-↓
-
-Save in MongoDB
-
-↓
-
-Generate QR
-
-↓
-
-Return Receipt
 ```
+Small
 
-This follows your product direction of storing a receipt fingerprint on Stellar after a successful payment, while leaving the payment itself on UPI. 
+12
 
----
+Medium
 
-# Security
+20
 
-JWT
+Large
 
-↓
+28
 
-HTTPS
+Extra
 
-↓
-
-Password Hashing (bcrypt)
-
-↓
-
-Helmet
-
-↓
-
-Rate Limiter
-
-↓
-
-Input Validation
-
-↓
-
-Request Logging
-
-↓
-
-CORS
-
----
-
-# Environment Variables
-
-## Backend
-
-```env
-NODE_ENV=development
-PORT=5000
-
-MONGODB_URI=
-
-JWT_SECRET=
-JWT_REFRESH_SECRET=
-
-CORS_ORIGIN=
-
-CLIENT_URL=
-
-STELLAR_NETWORK=testnet
-STELLAR_RPC_URL=
-STELLAR_CONTRACT_ID=
-STELLAR_SECRET_KEY=
-
-UPI_MERCHANT_ID=
-PAYMENT_PROVIDER=
-PAYMENT_CALLBACK_URL=
-
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-
-LOG_LEVEL=info
+36
 ```
 
 ---
 
-## Flutter
+# Typography
 
-```env
-API_BASE_URL=
+```
+Display
 
-STELLAR_NETWORK=testnet
+Title
 
-GOOGLE_MAPS_API_KEY=
+Heading
 
-SENTRY_DSN=
+Body
+
+Caption
+
+Button
+
+Label
 ```
 
 ---
 
-# Deployment Architecture
+# Icons
 
-```text
-Flutter App
+Use one icon family only.
 
-↓
+I'd recommend:
 
-Firebase Hosting (Web)
+* Lucide
+* Phosphor
 
-Android APK
-
-↓
-
-Railway
-
-↓
-
-MongoDB Atlas
-
-↓
-
-Stellar Testnet
-
-↓
-
-Cloudinary
-```
+Avoid mixing icon packs.
 
 ---
 
-# Scalability Strategy
+# Biggest Change
 
-**Application**
+I would **not** start with the Splash Screen.
 
-* Stateless backend
-* Horizontal scaling
-* Load balancer ready
+Instead, the implementation order should be:
 
-**Database**
+### Phase 1
 
-* MongoDB indexes on barcode, userId, receiptHash, transactionId, storeId
-* Compound indexes for transaction history queries
+* Design System
+* Theme
+* Components
+* Animations
 
-**Blockchain**
+### Phase 2
 
-* Store only receipt hashes on-chain
-* Keep full receipt data in MongoDB
-* Queue blockchain writes if traffic spikes
+* Splash
+* Onboarding
 
-**Caching**
+### Phase 3
 
-* Redis (Phase 2) for product catalog and session-related caching
+* Login
+* Signup
 
----
+### Phase 4
 
-# Logging & Monitoring
+* Home
 
-* Winston for structured server logs
-* Morgan for HTTP request logs
-* Sentry for crash reporting
-* Health endpoint (`/health`) for uptime monitoring
+### Phase 5
 
----
+* Scanner
 
-# CI/CD Pipeline
+### Phase 6
 
-1. Pull Request opened
-2. Run linting
-3. Run unit tests
-4. Run Flutter tests
-5. Build backend
-6. Build Flutter app
-7. Deploy to staging
-8. Manual approval
-9. Deploy to production
+* Cart
 
----
+### Phase 7
 
-# Recommended Git Branch Strategy
+* Payment
 
-```text
-main
-│
-├── develop
-│
-├── frontend
-│
-├── backend
-│
-├── blockchain
-│
-├── admin
-│
-└── hotfix/*
-```
+### Phase 8
 
-For a two-person team, work on feature branches off `develop` (for example, `feature/scanner`, `feature/payment`) and merge into `develop` through pull requests. Merge `develop` into `main` only when you've completed a tested milestone. This minimizes merge conflicts while allowing both of you to work in parallel.
+* Receipt
+
+### Phase 9
+
+* Store Dashboard
+
+### Phase 10
+
+* Blockchain Integration
+
+This approach ensures every screen shares the same premium visual language instead of evolving independently. With your reference as the design foundation, SelfCart will feel like a cohesive product rather than a collection of separate pages.
+
