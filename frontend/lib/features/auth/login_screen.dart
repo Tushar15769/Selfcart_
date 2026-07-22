@@ -1,9 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:selfcart/features/auth/auth_widgets.dart';
+import '../../core/utils/validators.dart';
+import '../../providers/auth_provider.dart';
+import 'auth_widgets.dart';
 
 class LoginFormState {
   const LoginFormState({
@@ -29,8 +29,8 @@ class LoginFormState {
   final bool loginSucceeded;
 
   bool get isFormValid =>
-      LoginFormNotifier.validateEmail(email) == null &&
-      LoginFormNotifier.validatePassword(password) == null;
+      Validators.validateEmail(email) == null &&
+      Validators.validatePassword(password) == null;
 
   LoginFormState copyWith({
     String? email,
@@ -61,36 +61,14 @@ class LoginFormState {
 }
 
 class LoginFormNotifier extends AutoDisposeNotifier<LoginFormState> {
-  static final _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-
   @override
   LoginFormState build() => const LoginFormState();
-
-  static String? validateEmail(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) {
-      return 'Email is required';
-    }
-    if (!_emailRegex.hasMatch(trimmed)) {
-      return 'Enter a valid email address';
-    }
-    return null;
-  }
-
-  static String? validatePassword(String value) {
-    if (value.isEmpty) {
-      return 'Password is required';
-    }
-    if (value.length < 8) {
-      return 'Password must be at least 8 characters';
-    }
-    return null;
-  }
 
   void setEmail(String value) {
     state = state.copyWith(
       email: value,
-      emailError: () => state.showValidationErrors ? validateEmail(value) : null,
+      emailError: () =>
+          state.showValidationErrors ? Validators.validateEmail(value) : null,
       errorMessage: () => null,
       loginSucceeded: false,
     );
@@ -99,8 +77,9 @@ class LoginFormNotifier extends AutoDisposeNotifier<LoginFormState> {
   void setPassword(String value) {
     state = state.copyWith(
       password: value,
-      passwordError: () =>
-          state.showValidationErrors ? validatePassword(value) : null,
+      passwordError: () => state.showValidationErrors
+          ? Validators.validatePassword(value)
+          : null,
       errorMessage: () => null,
       loginSucceeded: false,
     );
@@ -111,8 +90,10 @@ class LoginFormNotifier extends AutoDisposeNotifier<LoginFormState> {
   }
 
   Future<void> submit() async {
-    final emailError = validateEmail(state.email);
-    final passwordError = validatePassword(state.password);
+    debugPrint("Login button pressed");
+
+    final emailError = Validators.validateEmail(state.email);
+    final passwordError = Validators.validatePassword(state.password);
 
     state = state.copyWith(
       showValidationErrors: true,
@@ -123,21 +104,30 @@ class LoginFormNotifier extends AutoDisposeNotifier<LoginFormState> {
     );
 
     if (emailError != null || passwordError != null) {
+      debugPrint("Login validation failed");
       return;
     }
 
+    debugPrint("Login validation passed");
     state = state.copyWith(isLoading: true);
 
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    debugPrint("Calling AuthProvider login");
+    final success = await ref.read(authProvider.notifier).login(
+          email: state.email,
+          password: state.password,
+        );
 
-    final success = Random().nextBool();
+    final authState = ref.read(authProvider);
 
     if (success) {
+      debugPrint("Navigation to Home from login");
       state = state.copyWith(isLoading: false, loginSucceeded: true);
     } else {
+      debugPrint("Login failed with error: ${authState.errorMessage}");
       state = state.copyWith(
         isLoading: false,
         errorMessage: () =>
+            authState.errorMessage ??
             'Login failed. Please check your credentials and try again.',
       );
     }
@@ -171,6 +161,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             context.go('/home');
+          }
+        });
+      }
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(next.errorMessage!),
+                backgroundColor: AuthColors.error,
+              ),
+            );
           }
         });
       }
@@ -256,7 +259,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               onChanged: notifier.setPassword,
               onSubmitted: (_) {
-                if (formState.isFormValid && !formState.isLoading) {
+                if (!formState.isLoading) {
                   notifier.submit();
                 }
               },
@@ -288,20 +291,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             AuthPrimaryButton(
               label: 'Log In',
               isLoading: formState.isLoading,
-              onPressed: formState.isFormValid && !formState.isLoading
-                  ? notifier.submit
-                  : null,
+              onPressed: formState.isLoading ? null : notifier.submit,
             ),
             const SizedBox(height: 28),
             const AuthOrDivider(),
             const SizedBox(height: 20),
-            AuthSocialButtons(enabled: !formState.isLoading),
+            AuthSocialButtons(
+              enabled: !formState.isLoading,
+              onGooglePressed: () async {
+                debugPrint("Login screen callback");
+                final success = await ref
+                    .read(authProvider.notifier)
+                    .signInWithGoogle();
+                if (success && context.mounted) {
+                  context.go('/home');
+                }
+              },
+            ),
             const SizedBox(height: 32),
             AuthSwitchLink(
               prompt: "Don't have an account? ",
               actionLabel: 'Sign up',
               onPressed:
-                  formState.isLoading ? null : () => context.go('/signup'),
+                  formState.isLoading ? null : () => context.go('/login'),
             ),
           ],
         ),

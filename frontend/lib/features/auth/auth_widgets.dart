@@ -229,9 +229,14 @@ class AuthOrDivider extends StatelessWidget {
 }
 
 class AuthSocialButtons extends StatelessWidget {
-  const AuthSocialButtons({super.key, required this.enabled});
+  const AuthSocialButtons({
+    super.key,
+    required this.enabled,
+    this.onGooglePressed,
+  });
 
   final bool enabled;
+  final VoidCallback? onGooglePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +246,16 @@ class AuthSocialButtons extends StatelessWidget {
           child: _SocialButton(
             label: 'Google',
             icon: const _GoogleIcon(),
-            onPressed: enabled ? () {} : null,
+            onPressed: enabled
+                ? () {
+                    debugPrint("Google button tapped");
+                    if (onGooglePressed != null) {
+                      onGooglePressed!();
+                    } else {
+                      debugPrint("Warning: onGooglePressed callback is null");
+                    }
+                  }
+                : null,
           ),
         ),
         const SizedBox(width: 12),
@@ -336,7 +350,7 @@ class _SocialButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            icon,
+            IgnorePointer(child: icon),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

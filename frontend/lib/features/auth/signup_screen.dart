@@ -1,9 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:selfcart/features/auth/auth_widgets.dart';
+import '../../core/utils/validators.dart';
+import '../../providers/auth_provider.dart';
+import 'auth_widgets.dart';
 
 class SignupFormState {
   const SignupFormState({
@@ -39,11 +39,10 @@ class SignupFormState {
   final bool signupSucceeded;
 
   bool get isFormValid =>
-      SignupFormNotifier.validateName(name) == null &&
-      SignupFormNotifier.validateEmail(email) == null &&
-      SignupFormNotifier.validatePassword(password) == null &&
-      SignupFormNotifier.validateConfirmPassword(password, confirmPassword) ==
-          null;
+      Validators.validateName(name) == null &&
+      Validators.validateEmail(email) == null &&
+      Validators.validatePassword(password) == null &&
+      Validators.validateConfirmPassword(password, confirmPassword) == null;
 
   SignupFormState copyWith({
     String? name,
@@ -87,54 +86,14 @@ class SignupFormState {
 }
 
 class SignupFormNotifier extends AutoDisposeNotifier<SignupFormState> {
-  static final _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-
   @override
   SignupFormState build() => const SignupFormState();
-
-  static String? validateName(String value) {
-    if (value.trim().isEmpty) {
-      return 'Name is required';
-    }
-    return null;
-  }
-
-  static String? validateEmail(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) {
-      return 'Email is required';
-    }
-    if (!_emailRegex.hasMatch(trimmed)) {
-      return 'Enter a valid email address';
-    }
-    return null;
-  }
-
-  static String? validatePassword(String value) {
-    if (value.isEmpty) {
-      return 'Password is required';
-    }
-    if (value.length < 8) {
-      return 'Password must be at least 8 characters';
-    }
-    return null;
-  }
-
-  static String? validateConfirmPassword(String password, String confirm) {
-    if (confirm.isEmpty) {
-      return 'Please confirm your password';
-    }
-    if (confirm != password) {
-      return 'Passwords do not match';
-    }
-    return null;
-  }
 
   void setName(String value) {
     state = state.copyWith(
       name: value,
       nameError: () =>
-          state.showValidationErrors ? validateName(value) : null,
+          state.showValidationErrors ? Validators.validateName(value) : null,
       errorMessage: () => null,
       signupSucceeded: false,
     );
@@ -144,7 +103,7 @@ class SignupFormNotifier extends AutoDisposeNotifier<SignupFormState> {
     state = state.copyWith(
       email: value,
       emailError: () =>
-          state.showValidationErrors ? validateEmail(value) : null,
+          state.showValidationErrors ? Validators.validateEmail(value) : null,
       errorMessage: () => null,
       signupSucceeded: false,
     );
@@ -153,10 +112,11 @@ class SignupFormNotifier extends AutoDisposeNotifier<SignupFormState> {
   void setPassword(String value) {
     state = state.copyWith(
       password: value,
-      passwordError: () =>
-          state.showValidationErrors ? validatePassword(value) : null,
+      passwordError: () => state.showValidationErrors
+          ? Validators.validatePassword(value)
+          : null,
       confirmPasswordError: () => state.showValidationErrors
-          ? validateConfirmPassword(value, state.confirmPassword)
+          ? Validators.validateConfirmPassword(value, state.confirmPassword)
           : null,
       errorMessage: () => null,
       signupSucceeded: false,
@@ -167,7 +127,7 @@ class SignupFormNotifier extends AutoDisposeNotifier<SignupFormState> {
     state = state.copyWith(
       confirmPassword: value,
       confirmPasswordError: () => state.showValidationErrors
-          ? validateConfirmPassword(state.password, value)
+          ? Validators.validateConfirmPassword(state.password, value)
           : null,
       errorMessage: () => null,
       signupSucceeded: false,
@@ -185,11 +145,13 @@ class SignupFormNotifier extends AutoDisposeNotifier<SignupFormState> {
   }
 
   Future<void> submit() async {
-    final nameError = validateName(state.name);
-    final emailError = validateEmail(state.email);
-    final passwordError = validatePassword(state.password);
+    debugPrint("Signup button pressed");
+
+    final nameError = Validators.validateName(state.name);
+    final emailError = Validators.validateEmail(state.email);
+    final passwordError = Validators.validatePassword(state.password);
     final confirmPasswordError =
-        validateConfirmPassword(state.password, state.confirmPassword);
+        Validators.validateConfirmPassword(state.password, state.confirmPassword);
 
     state = state.copyWith(
       showValidationErrors: true,
@@ -205,21 +167,32 @@ class SignupFormNotifier extends AutoDisposeNotifier<SignupFormState> {
         emailError != null ||
         passwordError != null ||
         confirmPasswordError != null) {
+      debugPrint(
+          "Validation failed: nameError=$nameError, emailError=$emailError, passwordError=$passwordError, confirmPasswordError=$confirmPasswordError");
       return;
     }
 
+    debugPrint("Validation passed");
     state = state.copyWith(isLoading: true);
 
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    debugPrint("Calling AuthProvider");
+    final success = await ref.read(authProvider.notifier).signUp(
+          name: state.name,
+          email: state.email,
+          password: state.password,
+        );
 
-    final success = Random().nextBool();
+    final authState = ref.read(authProvider);
 
     if (success) {
+      debugPrint("Navigation to Home");
       state = state.copyWith(isLoading: false, signupSucceeded: true);
     } else {
+      debugPrint("Signup failed with error: ${authState.errorMessage}");
       state = state.copyWith(
         isLoading: false,
         errorMessage: () =>
+            authState.errorMessage ??
             'Sign up failed. Please try again or use another email.',
       );
     }
@@ -254,9 +227,23 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     ref.listenManual(signupFormProvider, (previous, next) {
       if (next.signupSucceeded && previous?.signupSucceeded != true) {
+        debugPrint("Navigation to Home triggered via GoRouter");
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             context.go('/home');
+          }
+        });
+      }
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(next.errorMessage!),
+                backgroundColor: AuthColors.error,
+              ),
+            );
           }
         });
       }
@@ -381,7 +368,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               ),
               onChanged: notifier.setConfirmPassword,
               onSubmitted: (_) {
-                if (formState.isFormValid && !formState.isLoading) {
+                if (!formState.isLoading) {
                   notifier.submit();
                 }
               },
@@ -393,14 +380,23 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             AuthPrimaryButton(
               label: 'Sign Up',
               isLoading: formState.isLoading,
-              onPressed: formState.isFormValid && !formState.isLoading
-                  ? notifier.submit
-                  : null,
+              onPressed: formState.isLoading ? null : notifier.submit,
             ),
             const SizedBox(height: 28),
             const AuthOrDivider(),
             const SizedBox(height: 20),
-            AuthSocialButtons(enabled: !formState.isLoading),
+            AuthSocialButtons(
+              enabled: !formState.isLoading,
+              onGooglePressed: () async {
+                debugPrint("Signup screen callback");
+                final success = await ref
+                    .read(authProvider.notifier)
+                    .signInWithGoogle();
+                if (success && context.mounted) {
+                  context.go('/home');
+                }
+              },
+            ),
             const SizedBox(height: 32),
             AuthSwitchLink(
               prompt: 'Already have an account? ',
