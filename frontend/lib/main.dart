@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:selfcart/features/auth/login_screen.dart';
 import 'package:selfcart/features/auth/signup_screen.dart';
+import 'package:selfcart/features/home/home_screen.dart';
 import 'package:selfcart/features/onboarding/splash_screen.dart';
 
 void main() {
@@ -30,7 +31,7 @@ final _router = GoRouter(
     ),
     GoRoute(
       path: '/home',
-      builder: (context, state) => const _PlaceholderScreen(title: 'Home'),
+      builder: (context, state) => const HomeScreen(),
     ),
   ],
 );

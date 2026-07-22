@@ -119,6 +119,11 @@ class _SplashScreenState extends State<SplashScreen>
                         label: 'I already have an account',
                         onPressed: () => context.go('/login'),
                       ),
+                      const SizedBox(height: 12),
+                      _SampleButton(
+                        label: 'Skip to Home (Demo)',
+                        onPressed: () => context.go('/home'),
+                      ),
                       SizedBox(height: MediaQuery.paddingOf(context).bottom > 0 ? 8 : 24),
                     ],
                   ),
@@ -222,6 +227,44 @@ class _SecondaryButton extends StatelessWidget {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SampleButton extends StatelessWidget {
+  const _SampleButton({
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  static const _accentColor = Color(0xFFC6FF3D);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _accentColor.withValues(alpha: 0.2),
+          foregroundColor: _accentColor,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),
