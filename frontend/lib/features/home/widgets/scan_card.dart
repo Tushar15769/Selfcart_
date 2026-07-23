@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/scanner_helper.dart';
 
 class ScanCard extends StatelessWidget {
   const ScanCard({super.key});
 
+  Future<void> _onTap(BuildContext context) => openScanner(context);
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: () => _onTap(context),
+      child: Container(
       height: 260,
       margin: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
@@ -76,6 +81,7 @@ class ScanCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
