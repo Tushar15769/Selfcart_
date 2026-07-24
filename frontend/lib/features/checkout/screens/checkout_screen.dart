@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/payment_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../cart/models/cart_item.dart';
 import '../../cart/providers/cart_provider.dart';
@@ -10,13 +11,6 @@ import 'receipt_screen.dart';
 
 /// Checkout screen — shown after the user taps "Proceed to Checkout"
 /// from [CartScreen].
-///
-/// Responsibilities:
-/// - Display a live order summary drawn from [CartProvider].
-/// - Show selectable payment methods (Wallet / UPI / Card).
-/// - Simulate payment processing with a 2-second delay.
-/// - Generate a [Receipt] and navigate to [ReceiptScreen].
-/// - Clear the cart upon successful payment.
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
 
@@ -25,6 +19,7 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+  final PaymentService _paymentService = PaymentService();
   PaymentMethod _selectedMethod = PaymentMethod.wallet;
   bool _isProcessing = false;
 
@@ -56,10 +51,41 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final double gst = _gst(cart);
     final double grandTotal = _grandTotal(cart);
 
-    // Simulate 2-second payment processing.
-    await Future<void>.delayed(const Duration(seconds: 2));
+    if (_selectedMethod == PaymentMethod.upi) {
+      debugPrint('Initiating native UPI payment flow for ₹$grandTotal');
+      final bool upiLaunched = await _paymentService.initiateUpiPayment(
+        amount: grandTotal,
+        transactionNote: 'SelfCart Order Payment',
+      );
 
-    // Guard against widget disposal during the delay.
+      if (!mounted) return;
+
+      if (!upiLaunched) {
+        setState(() => _isProcessing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent),
+                SizedBox(width: 10),
+                Text('No UPI application found.'),
+              ],
+            ),
+            backgroundColor: const Color(0xFF1A1A1A),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+        return;
+      }
+    } else {
+      // Wallet / Card simulated 2-second delay
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+
     if (!mounted) return;
 
     // Build receipt from the snapshot.
@@ -86,11 +112,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
   }
 
+
   // ---------------------------------------------------------------------------
   // Build
   // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    debugPrint("========== ACTIVE CHECKOUT SCREEN ==========");
     final cart = ref.watch(cartProvider);
     final isEmpty = cart.isEmpty;
 
