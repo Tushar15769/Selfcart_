@@ -86,5 +86,13 @@
   "price": 49.00,
   "image": "assets/images/products/dmart_handkerchief.png",
   "category": "Clothing Accessories"
+  },
+  {
+  "barcode": "8902242724107",
+  "name": "Notebook",
+  "brand": "Winner",
+  "price": 35.00,
+  "image": "assets/images/products/dmart_handkerchief.png",
+  "category": "Notebook"
   }
 ]
