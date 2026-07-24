@@ -1,0 +1,90 @@
+[
+  {
+    "barcode": "8901030890013",
+    "name": "Tata Salt",
+    "brand": "Tata",
+    "price": 24.00,
+    "image": "assets/images/products/tata_salt.png",
+    "category": "Staples"
+  },
+  {
+    "barcode": "8901719110093",
+    "name": "Amul Butter",
+    "brand": "Amul",
+    "price": 55.00,
+    "image": "assets/images/products/amul_butter.png",
+    "category": "Dairy"
+  },
+  {
+    "barcode": "8901058853453",
+    "name": "Aashirvaad Atta 5kg",
+    "brand": "Aashirvaad",
+    "price": 280.00,
+    "image": "assets/images/products/aashirvaad_atta.png",
+    "category": "Staples"
+  },
+  {
+    "barcode": "8902080304012",
+    "name": "Fortune Sunflower Oil 1L",
+    "brand": "Fortune",
+    "price": 175.00,
+    "image": "assets/images/products/fortune_oil.png",
+    "category": "Oils & Ghee"
+  },
+  {
+    "barcode": "8901764000019",
+    "name": "Maggi 2-Minute Noodles",
+    "brand": "Nestle",
+    "price": 14.00,
+    "image": "assets/images/products/maggi_noodles.png",
+    "category": "Instant Food"
+  },
+  {
+    "barcode": "8901030910116",
+    "name": "Tata Tea Premium 250g",
+    "brand": "Tata",
+    "price": 120.00,
+    "image": "assets/images/products/tata_tea.png",
+    "category": "Beverages"
+  },
+  {
+    "barcode": "8906080600050",
+    "name": "Surf Excel Matic 1kg",
+    "brand": "Hindustan Unilever",
+    "price": 229.00,
+    "image": "assets/images/products/surf_excel.png",
+    "category": "Household"
+  },
+  {
+    "barcode": "8901063190016",
+    "name": "Colgate MaxFresh 150g",
+    "brand": "Colgate",
+    "price": 99.00,
+    "image": "assets/images/products/colgate_maxfresh.png",
+    "category": "Personal Care"
+  },
+  {
+    "barcode": "8710908535024",
+    "name": "Lay's Classic Salted 52g",
+    "brand": "PepsiCo",
+    "price": 20.00,
+    "image": "assets/images/products/lays_classic.png",
+    "category": "Snacks"
+  },
+  {
+    "barcode": "8901491500022",
+    "name": "Parle-G Biscuits 799g",
+    "brand": "Parle",
+    "price": 50.00,
+    "image": "assets/images/products/parle_g.png",
+    "category": "Snacks"
+  },
+  {
+  "barcode": "JC11002604449",
+  "name": "DMart Cotton Handkerchief",
+  "brand": "DMart",
+  "price": 49.00,
+  "image": "assets/images/products/dmart_handkerchief.png",
+  "category": "Clothing Accessories"
+  }
+]

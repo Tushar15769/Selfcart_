@@ -1,0 +1,10 @@
+D:\Self_cart\Selfcart_\contracts\selfcart_receipt\target\release\deps\soroban_spec_rust-c9e3126aea6f184c.d: C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\lib.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\syn_ext.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\trait.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\types.rs
+
+D:\Self_cart\Selfcart_\contracts\selfcart_receipt\target\release\deps\libsoroban_spec_rust-c9e3126aea6f184c.rlib: C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\lib.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\syn_ext.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\trait.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\types.rs
+
+D:\Self_cart\Selfcart_\contracts\selfcart_receipt\target\release\deps\libsoroban_spec_rust-c9e3126aea6f184c.rmeta: C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\lib.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\syn_ext.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\trait.rs C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\types.rs
+
+C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\lib.rs:
+C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\syn_ext.rs:
+C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\trait.rs:
+C:\Users\Tushar\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\soroban-spec-rust-27.0.2\src\types.rs:

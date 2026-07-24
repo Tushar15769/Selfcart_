@@ -17,3 +17,6 @@ ios/Flutter/Flutter.framework
 node_modules/
 # Misc
 *.log
+.env
+.env.local
+.env.production

@@ -1,0 +1,1 @@
+D:\Self_cart\Selfcart_\contracts\selfcart_receipt\target\wasm32v1-none\release\selfcart_receipt.wasm: D:\Self_cart\Selfcart_\contracts\selfcart_receipt\src\error.rs D:\Self_cart\Selfcart_\contracts\selfcart_receipt\src\lib.rs D:\Self_cart\Selfcart_\contracts\selfcart_receipt\src\storage.rs D:\Self_cart\Selfcart_\contracts\selfcart_receipt\src\types.rs
