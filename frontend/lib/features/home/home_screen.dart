@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../cart/providers/cart_provider.dart';
 import '../cart/screens/cart_screen.dart';
+import '../offers/screens/offers_screen.dart';
+import '../profile/profile_screen.dart';
+import 'screens/receipt_vault_screen.dart';
 import 'widgets/action_card.dart';
 import 'widgets/custom_bottom_nav.dart';
 import 'widgets/home_app_bar.dart';
@@ -11,19 +14,35 @@ import 'widgets/receipt_vault_card.dart';
 import 'widgets/scan_card.dart';
 import 'widgets/store_card.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _selectedIndex = 0;
+
+  void _onTabSelected(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final totalUnits = ref.watch(cartProvider).totalUnits;
 
     return Scaffold(
       backgroundColor: AppColors.background,
 
-      bottomNavigationBar: const CustomBottomNav(),
+      bottomNavigationBar: CustomBottomNav(
+        selectedIndex: _selectedIndex,
+        onTabSelected: _onTabSelected,
+      ),
 
-      // Cart icon with live badge — floats above the bottom nav
+      // Cart icon with live badge — floats above bottom nav
       floatingActionButton: totalUnits > 0
           ? GestureDetector(
               onTap: () => Navigator.of(context).push(
@@ -77,46 +96,60 @@ class HomeScreen extends ConsumerWidget {
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: const [
-              HomeAppBar(),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _buildHomeBody(),
+          const OffersScreen(),
+          const ReceiptVaultScreen(),
+          const ProfileScreen(),
+        ],
+      ),
+    );
+  }
 
-              SizedBox(height: 20),
+  Widget _buildHomeBody() {
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const HomeAppBar(),
 
-              ScanCard(),
+            const SizedBox(height: 20),
 
-              SizedBox(height: 20),
+            const ScanCard(),
 
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 22),
-                child: Row(
-                  children: [
-                    ActionCard(
-                      icon: Icons.receipt_long,
-                      title: "Receipts",
-                    ),
-                    SizedBox(width: 16),
-                    ActionCard(
-                      icon: Icons.local_offer,
-                      title: "Offers",
-                    ),
-                  ],
-                ),
+            const SizedBox(height: 20),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              child: Row(
+                children: [
+                  ActionCard(
+                    icon: Icons.receipt_long,
+                    title: "Receipts",
+                    onTap: () => _onTabSelected(2),
+                  ),
+                  const SizedBox(width: 16),
+                  ActionCard(
+                    icon: Icons.local_offer,
+                    title: "Offers",
+                    onTap: () => _onTabSelected(1),
+                  ),
+                ],
               ),
+            ),
 
-              SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-              StoreCard(),
+            const StoreCard(),
 
-              SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-              ReceiptVaultCard(),
+            const ReceiptVaultCard(),
 
-              SizedBox(height: 120),
-            ],
-          ),
+            const SizedBox(height: 120),
+          ],
         ),
       ),
     );

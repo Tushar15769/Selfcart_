@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../auth/login_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -13,33 +13,50 @@ class ProfileScreen extends ConsumerWidget {
     final authState = ref.watch(authProvider);
     final user = authState.user;
 
+    final userName = (user?.name != null && user!.name.trim().isNotEmpty)
+        ? user.name.trim()
+        : 'User';
+    final userEmail = (user?.email != null && user!.email.trim().isNotEmpty)
+        ? user.email.trim()
+        : 'No email available';
+
+    // Stellar testnet / mainnet wallet address fallback or configuration
+    const walletAddress = 'GDIJJC2YSTFR3K4YS5PVY2PTAOWZVOV3K777JDXJ44OCHGUBHC4D2Y2X';
+
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.backgroundColor,
-        foregroundColor: Colors.white,
-        title: const Text('Profile'),
-        centerTitle: true,
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'Profile',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 22,
+          ),
+        ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+
+              // Profile Picture Avatar
               CircleAvatar(
                 radius: 48,
-                backgroundColor: AppTheme.accentColor,
+                backgroundColor: AppColors.primary,
                 backgroundImage:
                     user?.photoUrl != null && user!.photoUrl!.isNotEmpty
                         ? NetworkImage(user.photoUrl!)
                         : null,
                 child: (user?.photoUrl == null || user!.photoUrl!.isEmpty)
                     ? Text(
-                        user?.name.isNotEmpty == true
-                            ? user!.name[0].toUpperCase()
-                            : 'U',
+                        userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
                         style: const TextStyle(
                           color: Colors.black,
                           fontSize: 32,
@@ -48,60 +65,95 @@ class ProfileScreen extends ConsumerWidget {
                       )
                     : null,
               ),
+
               const SizedBox(height: 16),
+
+              // User Name
               Text(
-                user?.name.isNotEmpty == true ? user!.name : 'User',
+                userName,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
+
               const SizedBox(height: 6),
+
+              // Email
               Text(
-                user?.email ?? 'No email available',
+                userEmail,
                 style: const TextStyle(
-                  color: AppTheme.mutedColor,
+                  color: AppColors.textSecondary,
                   fontSize: 14,
                 ),
               ),
+
               const SizedBox(height: 32),
+
+              // Information Card
               Container(
                 decoration: BoxDecoration(
-                  color: AppTheme.fieldBackground,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.borderColor),
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   children: [
                     ListTile(
                       leading: const Icon(Icons.person_outline,
-                          color: AppTheme.accentColor),
+                          color: AppColors.primary),
                       title: const Text('User ID',
-                          style: TextStyle(color: Colors.white)),
+                          style: TextStyle(color: Colors.white, fontSize: 15)),
                       subtitle: Text(
-                        user?.uid ?? 'Not available',
+                        user?.uid.isNotEmpty == true
+                            ? user!.uid
+                            : 'Not available',
                         style: const TextStyle(
-                          color: AppTheme.mutedColor,
+                          color: AppColors.textSecondary,
                           fontSize: 12,
+                          fontFamily: 'monospace',
                         ),
                       ),
                     ),
-                    const Divider(color: AppTheme.borderColor, height: 1),
+                    const Divider(color: AppColors.border, height: 1),
                     ListTile(
-                      leading: const Icon(Icons.login_outlined,
-                          color: AppTheme.accentColor),
+                      leading: const Icon(Icons.account_balance_wallet_outlined,
+                          color: AppColors.primary),
+                      title: const Text('Stellar Wallet Address',
+                          style: TextStyle(color: Colors.white, fontSize: 15)),
+                      subtitle: const Text(
+                        walletAddress,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                          fontFamily: 'monospace',
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const Divider(color: AppColors.border, height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.security_outlined,
+                          color: AppColors.primary),
                       title: const Text('Auth Provider',
-                          style: TextStyle(color: Colors.white)),
+                          style: TextStyle(color: Colors.white, fontSize: 15)),
                       subtitle: Text(
-                        user?.provider ?? 'email',
-                        style: const TextStyle(color: AppTheme.mutedColor),
+                        user?.provider.toUpperCase() ?? 'EMAIL',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
+
+              const SizedBox(height: 40),
+
+              // Logout Button
               SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -111,24 +163,32 @@ class ProfileScreen extends ConsumerWidget {
                       : () async {
                           await ref.read(authProvider.notifier).logout();
                           if (context.mounted) {
-                            context.go('/login');
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
+                              (route) => false,
+                            );
                           }
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.errorColor,
-                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
+                    foregroundColor: Colors.redAccent,
+                    side: const BorderSide(color: Colors.redAccent, width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(26),
                     ),
+                    elevation: 0,
                   ),
-                  icon: const Icon(Icons.logout),
+                  icon: const Icon(Icons.logout_rounded),
                   label: const Text(
                     'Log Out',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
             ],
           ),
         ),

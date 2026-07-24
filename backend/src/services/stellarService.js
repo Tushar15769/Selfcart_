@@ -27,25 +27,74 @@ class StellarService {
   }
 
   /**
-   * Helper: Calculates deterministic SHA-256 hash of canonical receipt JSON
+   * Helper: Calculates a deterministic SHA-256 hash of the canonical receipt payload.
+   *
+   * Why items are included in the hash
+   * ------------------------------------
+   * The previous hash covered only financial totals (receiptId, subtotal, gst,
+   * grandTotal, itemCount).  That meant two receipts with identical totals but
+   * completely different products would produce the same hash — defeating the
+   * purpose of on-chain proof.
+   *
+   * By including each line item's deterministic fields (barcode/sku, name,
+   * quantity, price) we guarantee that:
+   *   • Any change to a product name, price, quantity, or SKU changes the hash.
+   *   • The smart contract still receives a valid BytesN<32> — the output type
+   *     is unchanged (SHA-256 always yields 32 bytes).
+   *   • Items are sorted before hashing so array order does not affect the hash
+   *     (canonical form).
+   *
    * @param {Object} receiptData
-   * @returns {Object} { jsonString, hashHex, hashBuffer }
+   * @returns {{ jsonString: string, hashHex: string, hashBuffer: Buffer }}
    */
   computeReceiptHash(receiptData) {
+    // --- Build sorted, deterministic line-item array -----------------------
+    // Extract only the fields that meaningfully identify what was purchased.
+    // `barcode` (used as the SKU in SelfCart) is preferred as the stable item
+    // identifier; `name` is the fallback sort key so the sort is always defined.
+    const rawItems = Array.isArray(receiptData.items) ? receiptData.items : [];
+
+    const canonicalItems = rawItems
+      .map((item) => {
+        const product = item.product || item; // tolerate flat or nested shape
+        return {
+          // Stable product identifier (SKU / barcode). Falls back to empty
+          // string so the field is always present for consistent serialisation.
+          sku: String(product.barcode || product.sku || product.id || ''),
+          name: String(product.name || ''),
+          quantity: Number(item.quantity) || 0,
+          price: Number(product.price) || 0,
+        };
+      })
+      // Sort by sku first (most stable), then by name as a tiebreaker.
+      // This makes the hash independent of the order items were added to cart.
+      .sort((a, b) => {
+        if (a.sku !== b.sku) return a.sku.localeCompare(b.sku);
+        return a.name.localeCompare(b.name);
+      });
+
+    // --- Build canonical top-level payload ---------------------------------
     const canonicalPayload = {
+      grandTotal: receiptData.grandTotal || 0,
+      gst: receiptData.gst || 0,
+      // Include the full item array so every purchased product is covered.
+      items: canonicalItems,
+      itemCount: canonicalItems.length || receiptData.itemsCount || 0,
       receiptId: receiptData.receiptId,
       subtotal: receiptData.subtotal || 0,
-      gst: receiptData.gst || 0,
-      grandTotal: receiptData.grandTotal || 0,
-      itemCount: receiptData.items ? receiptData.items.length : (receiptData.itemsCount || 1),
     };
 
+    // Serialise with sorted top-level keys for an additional layer of
+    // determinism regardless of JavaScript object insertion order.
     const jsonString = JSON.stringify(canonicalPayload, Object.keys(canonicalPayload).sort());
+
+    // SHA-256 always produces 32 bytes → compatible with BytesN<32> on-chain.
     const hashBuffer = crypto.createHash('sha256').update(jsonString).digest();
     const hashHex = hashBuffer.toString('hex');
 
     return { jsonString, hashHex, hashBuffer };
   }
+
 
   /**
    * Store receipt metadata on the deployed Soroban smart contract

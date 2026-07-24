@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../cart/providers/cart_provider.dart';
+import '../../wishlist/providers/wishlist_provider.dart';
 import '../models/product.dart';
 
 /// Shows [ProductBottomSheet] as a modal bottom sheet.
@@ -121,24 +122,63 @@ class _ProductBottomSheetState extends ConsumerState<ProductBottomSheet> {
 
           const SizedBox(height: 20),
 
-          // Category chip
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.4)),
-            ),
-            child: Text(
-              product.category,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+          // Category chip & Wishlist toggle
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.4)),
+                ),
+                child: Text(
+                  product.category,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
+              Consumer(
+                builder: (context, ref, _) {
+                  final isWishlisted = ref.watch(wishlistProvider.notifier).isWishlisted(product.barcode);
+                  return GestureDetector(
+                    onTap: () {
+                      ref.read(wishlistProvider.notifier).toggleWishlist(product);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isWishlisted
+                                ? '${product.name} removed from wishlist'
+                                : '${product.name} added to wishlist',
+                          ),
+                          duration: const Duration(seconds: 1),
+                          backgroundColor: const Color(0xFF1A1A1A),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1A1A1A),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Icon(
+                        isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                        color: isWishlisted ? Colors.redAccent : AppColors.textSecondary,
+                        size: 20,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
 
           const SizedBox(height: 10),

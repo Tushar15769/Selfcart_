@@ -1,0 +1,1 @@
+{"rustc":2540017709349010501,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[8699580571773003120,"build_script_build",false,10558385524554490399]],"local":[{"RerunIfChanged":{"output":"wasm32v1-none\\release\\build\\soroban-env-common-72c23cd0106afd5b\\output","paths":["build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}

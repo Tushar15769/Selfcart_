@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../cart/providers/cart_provider.dart';
+import '../../wishlist/providers/wishlist_provider.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
 
@@ -231,7 +232,7 @@ class _ManualProductSearchScreenState
   }
 }
 
-class _ProductSearchTile extends StatelessWidget {
+class _ProductSearchTile extends ConsumerWidget {
   final Product product;
   final VoidCallback onAdd;
 
@@ -241,7 +242,10 @@ class _ProductSearchTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isWishlisted =
+        ref.watch(wishlistProvider.notifier).isWishlisted(product.barcode);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -318,7 +322,30 @@ class _ProductSearchTile extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+
+          // Wishlist toggle button
+          IconButton(
+            icon: Icon(
+              isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              color: isWishlisted ? Colors.redAccent : AppColors.textSecondary,
+              size: 22,
+            ),
+            onPressed: () {
+              ref.read(wishlistProvider.notifier).toggleWishlist(product);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isWishlisted
+                        ? '${product.name} removed from wishlist'
+                        : '${product.name} added to wishlist',
+                  ),
+                  duration: const Duration(seconds: 1),
+                  backgroundColor: const Color(0xFF1A1A1A),
+                ),
+              );
+            },
+          ),
 
           // Add Button
           ElevatedButton.icon(
@@ -326,7 +353,7 @@ class _ProductSearchTile extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -346,3 +373,4 @@ class _ProductSearchTile extends StatelessWidget {
     );
   }
 }
+
