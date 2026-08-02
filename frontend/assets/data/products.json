@@ -94,5 +94,13 @@
   "price": 35.00,
   "image": "assets/images/products/dmart_handkerchief.png",
   "category": "Notebook"
+  },
+  {
+  "barcode": "80000000214132",
+  "name": "Salsa",
+  "brand": "Zudio",
+  "price": 79.00,
+  "image": "assets/images/products/dmart_handkerchief.png",
+  "category": "perfume"
   }
 ]

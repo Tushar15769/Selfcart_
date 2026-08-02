@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../providers/auth_provider.dart';
 import '../../product/models/product.dart';
 
 class WishlistState {
@@ -39,25 +38,52 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   }
 
   Future<void> loadWishlistForUser(String userId) async {
+    if (!mounted) return;
+
     final key = _getStorageKey(userId);
-    state = state.copyWith(isLoading: true, currentUserId: userId);
+
+    state = state.copyWith(
+      isLoading: true,
+      currentUserId: userId,
+    );
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String? jsonStr = prefs.getString(key);
+
+      if (!mounted) return;
+
+      final jsonStr = prefs.getString(key);
 
       if (jsonStr != null && jsonStr.isNotEmpty) {
-        final List<dynamic> rawList = jsonDecode(jsonStr) as List<dynamic>;
+        final List<dynamic> rawList = jsonDecode(jsonStr);
+
         final products = rawList
             .map((item) => Product.fromMap(item as Map<String, dynamic>))
             .toList();
-        state = state.copyWith(items: products, isLoading: false);
+
+        if (!mounted) return;
+
+        state = state.copyWith(
+          items: products,
+          isLoading: false,
+        );
       } else {
-        state = state.copyWith(items: [], isLoading: false);
+        if (!mounted) return;
+
+        state = state.copyWith(
+          items: [],
+          isLoading: false,
+        );
       }
     } catch (e) {
       debugPrint('Error loading wishlist: $e');
-      state = state.copyWith(items: [], isLoading: false);
+
+      if (!mounted) return;
+
+      state = state.copyWith(
+        items: [],
+        isLoading: false,
+      );
     }
   }
 
@@ -77,22 +103,37 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     if (isWishlisted(product.barcode)) return;
 
     final updated = [...state.items, product];
+
+    if (!mounted) return;
+
     state = state.copyWith(items: updated);
+
     await _saveToPrefs(updated);
   }
 
   Future<void> removeFromWishlist(String barcode) async {
-    final updated = state.items.where((item) => item.barcode != barcode).toList();
+    final updated =
+        state.items.where((item) => item.barcode != barcode).toList();
+
+    if (!mounted) return;
+
     state = state.copyWith(items: updated);
+
     await _saveToPrefs(updated);
   }
 
   Future<void> _saveToPrefs(List<Product> items) async {
     try {
       final key = _getStorageKey(state.currentUserId);
+
       final prefs = await SharedPreferences.getInstance();
-      final jsonList = items.map((p) => p.toMap()).toList();
-      await prefs.setString(key, jsonEncode(jsonList));
+
+      final jsonList = items.map((e) => e.toMap()).toList();
+
+      await prefs.setString(
+        key,
+        jsonEncode(jsonList),
+      );
     } catch (e) {
       debugPrint('Error saving wishlist: $e');
     }
@@ -101,12 +142,5 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
 final wishlistProvider =
     StateNotifierProvider<WishlistNotifier, WishlistState>((ref) {
-  final notifier = WishlistNotifier();
-  
-  // Watch current auth state and update wishlist per user automatically
-  final authState = ref.watch(authProvider);
-  final userId = authState.user?.uid ?? '';
-  
-  notifier.loadWishlistForUser(userId);
-  return notifier;
+  return WishlistNotifier();
 });
